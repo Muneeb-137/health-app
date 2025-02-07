@@ -1,0 +1,42 @@
+require("dotenv").config();
+const express = require("express");
+const cors = require("cors");
+const { Pool } = require("pg");
+
+const app = express();
+const port = process.env.PORT || 5001;
+
+// Middleware
+app.use(cors());
+app.use(express.json()); // for parsing JSON request bodies
+
+// PostgreSQL Connection Pool
+const pool = new Pool({
+  user: process.env.DB_USER,
+  host: process.env.DB_HOST,
+  database: process.env.DB_NAME,
+  password: process.env.DB_PASSWORD,
+  port: process.env.DB_PORT,
+});
+
+// Test database connection
+pool
+  .connect()
+  .then(() => console.log("Connected to PostgreSQL"))
+  .catch((err) => console.error("Database connection error:", err.stack));
+
+// API Route Example: Get All Users
+app.get("/users", async (req, res) => {
+  try {
+    const result = await pool.query("SELECT * FROM users"); // Change 'users' to your table name
+    res.json(result.rows);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Server error" });
+  }
+});
+
+// Start Server
+app.listen(port, () => {
+  console.log(`Server running on http://localhost:${port}`);
+});
