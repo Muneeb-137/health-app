@@ -11,12 +11,21 @@ app.use(cors());
 app.use(express.json()); // for parsing JSON request bodies
 
 // PostgreSQL Connection Pool
+// const pool = new Pool({
+//   user: process.env.DB_USER,
+//   host: process.env.DB_HOST,
+//   database: process.env.DB_NAME,
+//   password: process.env.DB_PASSWORD,
+//   port: process.env.DB_PORT,
+// });
+
+// Michelles db connection
 const pool = new Pool({
-  user: process.env.DB_USER,
-  host: process.env.DB_HOST,
-  database: process.env.DB_NAME,
-  password: process.env.DB_PASSWORD,
-  port: process.env.DB_PORT,
+  user: "postgres",
+  host: "localhost",
+  database: "SE3350",
+  password: "SE3350",
+  port: 5433,
 });
 
 // Test database connection
@@ -36,7 +45,13 @@ app.get("/users", async (req, res) => {
   }
 });
 
+// Login route
+const loginRoute = require("./login");
+app.use("/login", loginRoute);
+
 // Start Server
 app.listen(port, () => {
   console.log(`Server running on http://localhost:${port}`);
 });
+
+module.exports = pool; // Export pool for reusability
