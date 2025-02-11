@@ -10,9 +10,10 @@ import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import "react-native-reanimated";
 
-import { AuthProvider } from '@/app/context/AuthContext';
-import { useAuth } from '@/app/context/AuthContext';
-import { IconSymbol } from '@/components/ui/IconSymbol';
+import { AuthProvider } from "@/app/context/AuthContext";
+import { useAuth } from "@/app/context/AuthContext";
+import { IconSymbol } from "@/components/ui/IconSymbol";
+import React from "react";
 
 export default function RootLayout() {
   return (
@@ -27,13 +28,14 @@ function RootLayoutNav() {
 
   return (
     <>
-        
-        <Stack screenOptions={{
-            headerShown: false, 
-          }}>
-          <Stack.Screen name="home" options={{ headerShown: false}} />
-        </Stack>
-
+      <Stack
+        screenOptions={{
+          headerShown: false,
+        }}
+      >
+        <Stack.Screen name="home" options={{ headerShown: false }} />
+        <Stack.Screen name="patients" options={{ headerShown: true }} />
+      </Stack>
     </>
   );
 }

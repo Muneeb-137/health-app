@@ -45,6 +45,22 @@ app.get("/users", async (req, res) => {
   }
 });
 
+// PATIENTS
+app.get("/patient", async (req, res) => {
+  try {
+    const result = await pool.query("SELECT patientid, name, dob FROM patient"); // Change 'users' to your table name
+    // Ensure dob is sent as YYYY-MM-DD
+    const formattedPatients = result.rows.map((patient) => ({
+      ...patient,
+      dob: patient.dob.toISOString().split("T")[0], // Removes time
+    }));
+    res.json(formattedPatients);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Server error" });
+  }
+});
+
 // Login route
 const loginRoute = require("./login");
 app.use("/login", loginRoute);
