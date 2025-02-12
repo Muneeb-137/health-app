@@ -34,7 +34,13 @@ router.post("/", async (req, res) => {
       return res.status(401).json({ message: "Invalid email or password." });
     }
 
-    res.json({ message: "Login successful", user: { id: user.userid, name: user.name, email: user.email } });
+    res.json({ message: "Login successful", 
+      user: { 
+        id: user.userid, 
+        name: user.name, 
+        email: user.email,
+        role: user.role,
+       } });
   } catch (error) {
     console.error("Login error:", error);
     res.status(500).json({ message: "Server error" });
