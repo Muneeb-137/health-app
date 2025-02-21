@@ -23,7 +23,7 @@ app.use(express.json()); // for parsing JSON request bodies
 const pool = new Pool({
   user: "postgres",
   host: "localhost",
-  database: "SE3350",
+  database: "se3350",
   password: "SE3350",
   port: 5433,
 });
@@ -60,6 +60,27 @@ app.get("/patient", async (req, res) => {
     res.status(500).json({ message: "Server error" });
   }
 });
+
+//New Patient
+app.post("/patient", async (req, res) => {
+  const { name, dob } = req.body;
+
+  if (!name || !dob) {
+    return res.status(400).json({ message: "Name and date of birth are required." });
+  }
+
+  try {
+    const result = await pool.query(
+      "INSERT INTO patient (name, dob) VALUES ($1, $2) RETURNING *",
+      [name, dob]
+    );
+    res.status(201).json(result.rows[0]);
+  } catch (error) {
+    console.error("Error adding patient:", error);
+    res.status(500).json({ message: "Server error" });
+  }
+});
+
 
 // Login route
 const loginRoute = require("./login");
