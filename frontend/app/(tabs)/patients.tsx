@@ -9,12 +9,14 @@ import { ThemedView } from "@/components/ThemedView";
 import { useEffect, useState } from "react";
 import React from "react";
 import SearchBar from "@/components/SearchBar";
+import { useRouter } from "expo-router";
 
 export default function HomeScreen() {
   const [patients, setPatients] = useState<Patient[]>([]);
   const [loading, setLoading] = useState(true);
   const [expandedPatient, setExpandedPatient] = useState<string | null>(null);
   const [searchResults, setSearchResults] = useState<Patient[]>([]);
+  const router = useRouter(); //defines router
 
   //Assigning type to Patient
   type Patient = {
@@ -31,8 +33,12 @@ export default function HomeScreen() {
   const fetchPatients = async () => {
     try {
       const response = await fetch(
-        "https://c792-129-100-255-33.ngrok-free.app/patient"
+        "http://10.0.0.130:5001/patient"
       );
+      if (!response.ok) {
+        throw new Error(`HTTP error! Status: ${response.status}`);
+      }
+   
       const json: Patient[] = await response.json();
       setPatients(json);
       setSearchResults(json); // Initialize search results with all patients
@@ -93,6 +99,16 @@ export default function HomeScreen() {
                 <View style={styles.patientDetails}>
                   <Text style={styles.detailText}>DOB: {item.dob}</Text>
                   <Text style={styles.detailText}>ID: {item.patientid}</Text>
+                         
+                         {/* Button to View Appointments */}
+                         <TouchableOpacity
+                    style={styles.button}
+                    onPress={() =>
+                      router.push(`/appointments?patientID=${item.patientid}`)
+                    }
+                  >
+                    <Text style={styles.buttonText}>View Appointments</Text>
+                  </TouchableOpacity>
                 </View>
               )}
             </View>

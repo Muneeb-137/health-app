@@ -19,13 +19,13 @@ app.use(express.json()); // for parsing JSON request bodies
 //   port: process.env.DB_PORT,
 // });
 
-// Michelles db connection
+// Muneeb's db connection
 const pool = new Pool({
   user: "postgres",
-  host: "localhost",
+  host: "10.0.0.130",
   database: "SE3350",
   password: "SE3350",
-  port: 5433,
+  port: 5432,
 });
 
 // Test database connection
@@ -61,13 +61,42 @@ app.get("/patient", async (req, res) => {
   }
 });
 
+//endpoint to fetch appointments by patient ID
+
+app.get("/appointments/:patientID", async (req, res) => {
+  const { patientID } = req.params;
+  try {
+    // Defines the SQL queries to retrieve appointment details for the given patientID.
+    const query = `
+      SELECT 
+        a.appointmentid AS "appointmentID", 
+        TO_CHAR(a.appointmentdatetime, 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS "appointmentDateTime", 
+        u.name AS "physicianName",  
+        a.healthconcern AS "healthConcern", 
+        a.preferredcontactmethod AS "preferredContactMethod"
+      FROM appointment a
+      JOIN healthcareprofessional h ON a.physicianid = h.userid
+      JOIN users u ON h.userid = u.userid  
+      WHERE a.patientid = $1
+      ORDER BY a.appointmentdatetime DESC;
+    `;
+    // executes the SQL query with patientID as the parameter
+    const result = await pool.query(query, [patientID]);
+    res.json(result.rows);
+  } catch (error) {
+    console.error("Error fetching appointments:", error);
+    res.status(500).json({ error: "Internal Server Error" });
+  }
+});
+
+
 // Login route
 const loginRoute = require("./login");
 app.use("/login", loginRoute);
 
 // Start Server
-app.listen(port, () => {
-  console.log(`Server running on http://localhost:${port}`);
+app.listen(port, '0.0.0.0', () => {
+  console.log(`Server running on http://0.0.0.0:${port}`);
 });
 
 module.exports = pool; // Export pool for reusability
