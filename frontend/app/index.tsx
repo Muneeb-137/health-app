@@ -4,13 +4,20 @@ import { ThemedView } from '@/components/ThemedView';
 import { TouchableOpacity } from 'react-native';
 import { useRouter } from 'expo-router';
 
+
 export default function WelcomeScreen() {
     const router = useRouter();
 
     return (
         <ThemedView style={styles.container}>
-            <ThemedText type="title">Welcome!</ThemedText>
-            <ThemedText>a nice description goes here</ThemedText>
+        <ThemedText type="title">
+            Welcome to I+Health!
+        </ThemedText>
+
+        <ThemedText type="default" >
+            Your all-in-one patient management system, designed to **simplify healthcare data collection** and **enhance accessibility** for medical professionals.
+        </ThemedText>
+
 
             <TouchableOpacity
                 style={styles.loginButton}
@@ -40,4 +47,5 @@ const styles = StyleSheet.create({
     loginButtonText: {
         color: '#FFF',
     },
+    
 });

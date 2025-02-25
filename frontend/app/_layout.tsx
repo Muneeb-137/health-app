@@ -35,6 +35,7 @@ function RootLayoutNav() {
       >
         <Stack.Screen name="home" options={{ headerShown: false }} />
         <Stack.Screen name="patients" options={{ headerShown: true }} />
+        <Stack.Screen name="userSettings" options={{ headerShown: true, title: "User Settings" }} />
       </Stack>
     </>
   );
