@@ -14,7 +14,7 @@ export default function NewPatientScreen() {
     }
 
     try {
-      const response = await fetch("http://10.0.0.238:5001/patient", {
+      const response = await fetch("http://10.0.0.130:5001/patient", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
