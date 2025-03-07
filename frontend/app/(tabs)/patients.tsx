@@ -25,29 +25,31 @@ export default function HomeScreen() {
     dob: string;
   };
 
-  // Fetch patient data from API
   useEffect(() => {
-    fetchPatients();
-  }, []);
-
-  const fetchPatients = async () => {
-    try {
-      const response = await fetch(
-        "http://10.0.0.130:5001/patient"
-      );
-      if (!response.ok) {
-        throw new Error(`HTTP error! Status: ${response.status}`);
+    const fetchPatients = async () => {
+      try {
+        const response = await fetch("http://10.0.0.130:5001/patient");
+        if (!response.ok) {
+          throw new Error(`HTTP error! Status: ${response.status}`);
+        }
+        
+        const json: Patient[] = await response.json();
+        setPatients(json);
+        setSearchResults(json); // Update search results instantly
+      } catch (error) {
+        console.error("Error fetching patients:", error);
+      } finally {
+        setLoading(false);
       }
-   
-      const json: Patient[] = await response.json();
-      setPatients(json);
-      setSearchResults(json); // Initialize search results with all patients
-    } catch (error) {
-      console.error("Error fetching patients:", error);
-    } finally {
-      setLoading(false);
-    }
-  };
+    };
+  
+    fetchPatients();
+  
+    // Refresh the patient list every time
+    const focusListener = navigation.addListener("focus", fetchPatients);
+    return focusListener;
+  }, [navigation]);
+  
 
   // Toggle patient details visibility
   const togglePatientDetails = (id: string) => {

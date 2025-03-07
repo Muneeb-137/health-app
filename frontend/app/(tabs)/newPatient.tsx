@@ -3,92 +3,81 @@ import { View, Text, TextInput, TouchableOpacity, Alert, StyleSheet } from "reac
 import { useRouter } from "expo-router";
 
 export default function NewPatientScreen() {
-  const [name, setName] = useState("");
-  const [dob, setDob] = useState("");
-  const router = useRouter();
+    const [id, setID] = useState("");
+    const [name, setName] = useState("");
+    const [dob, setDob] = useState("");
+    const [relativeName, setRelativeName] = useState("");
+    const [phone, setPhone] = useState("");
+    const [email, setEmail] = useState("");
+    const [address, setAddress] = useState("");
+    const [latitude, setLatitude] = useState("");
+    const [longitude, setLongitude] = useState("");
 
-  const handleAddPatient = async () => {
-    if (!name || !dob) {
-      Alert.alert("Error", "Please fill out all fields.");
-      return;
-    }
+    const router = useRouter();
 
-    try {
-      const response = await fetch("http://10.0.0.130:5001/patient", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ name, dob }),
-      });
+    const handleAddPatient = async () => {
+        if (!id || !name || !dob || !phone) {
+            Alert.alert("Error", "ID, Name, DOB, and Phone are required.");
+            return;
+        }
 
-      if (!response.ok) {
-        throw new Error("Failed to add patient.");
-      }
+        try {
+            const response = await fetch("http://10.0.0.238:5001/patient", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    id,
+                    name,
+                    dob,
+                    relative_name: relativeName,
+                    phone,
+                    email,
+                    address,
+                    latitude,
+                    longitude
+                }),
+            });
 
-      Alert.alert("Success", "Patient added successfully!");
-      router.replace("/(tabs)/patients"); // Navigate back to patient list
-    } catch (error) {
-      console.error("Error adding patient:", error);
-      Alert.alert("Error", "Could not add patient.");
-    }
-  };
+            const data = await response.json();
 
-  return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Add New Patient</Text>
-      <TextInput
-        style={styles.input}
-        placeholder="Patient Name"
-        value={name}
-        onChangeText={setName}
-      />
-      <TextInput
-        style={styles.input}
-        placeholder="Date of Birth (YYYY-MM-DD)"
-        value={dob}
-        onChangeText={setDob}
-      />
-      <TouchableOpacity style={styles.button} onPress={handleAddPatient}>
-        <Text style={styles.buttonText}>Submit</Text>
-      </TouchableOpacity>
-    </View>
-  );
+            if (response.ok) {
+                Alert.alert("Success", "Patient added successfully!");
+                router.replace("/(tabs)/patients"); // Redirect to patient list
+            } else {
+                Alert.alert("Error", data.message);
+            }
+        } catch (error) {
+            console.error("Error adding patient:", error);
+            Alert.alert("Error", "Something went wrong. Please try again.");
+        }
+    };
+
+    return (
+        <View style={styles.container}>
+            <Text style={styles.title}>New Patient Registration</Text>
+
+            <TextInput style={styles.input} placeholder="ID (Government Issued)" value={id} onChangeText={setID} />
+            <TextInput style={styles.input} placeholder="Full Name" value={name} onChangeText={setName} />
+            <TextInput style={styles.input} placeholder="Date of Birth (YYYY-MM-DD)" value={dob} onChangeText={setDob} />
+            <TextInput style={styles.input} placeholder="Relative Contact Name" value={relativeName} onChangeText={setRelativeName} />
+            <TextInput style={styles.input} placeholder="Phone Number" value={phone} onChangeText={setPhone} keyboardType="phone-pad" />
+            <TextInput style={styles.input} placeholder="Email (Optional)" value={email} onChangeText={setEmail} keyboardType="email-address" />
+            <TextInput style={styles.input} placeholder="Address (Optional)" value={address} onChangeText={setAddress} />
+            <TextInput style={styles.input} placeholder="Latitude (Optional)" value={latitude} onChangeText={setLatitude} keyboardType="numeric" />
+            <TextInput style={styles.input} placeholder="Longitude (Optional)" value={longitude} onChangeText={setLongitude} keyboardType="numeric" />
+
+            <TouchableOpacity style={styles.button} onPress={handleAddPatient}>
+                <Text style={styles.buttonText}>Add Patient</Text>
+            </TouchableOpacity>
+        </View>
+    );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    backgroundColor: "#F5F5F5",
-    paddingHorizontal: 20,
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: "bold",
-    marginBottom: 20,
-    color: "#333",
-  },
-  input: {
-    width: "100%",
-    height: 50,
-    backgroundColor: "#FFF",
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: "#E0E0E0",
-    paddingHorizontal: 15,
-    marginBottom: 15,
-  },
-  button: {
-    backgroundColor: "#007BFF",
-    borderRadius: 8,
-    paddingVertical: 12,
-    paddingHorizontal: 40,
-  },
-  buttonText: {
-    color: "#FFF",
-    fontSize: 16,
-    fontWeight: "600",
-  },
+    container: { flex: 1, padding: 20, backgroundColor: "#F5F5F5" },
+    title: { fontSize: 24, fontWeight: "bold", marginBottom: 20, textAlign: "center" },
+    input: { height: 50, borderWidth: 1, borderColor: "#ccc", borderRadius: 8, paddingHorizontal: 15, marginBottom: 10 },
+    button: { backgroundColor: "#007BFF", padding: 15, borderRadius: 8, alignItems: "center" },
+    buttonText: { color: "#FFF", fontSize: 16, fontWeight: "600" },
 });
+

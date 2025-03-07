@@ -61,25 +61,28 @@ app.get("/patient", async (req, res) => {
   }
 });
 
-//New Patient
+// New Patient Registration
 app.post("/patient", async (req, res) => {
-  const { name, dob } = req.body;
+  const { name, dob, id, relative_name, phone, email, address, latitude, longitude } = req.body;
 
-  if (!name || !dob) {
-    return res.status(400).json({ message: "Name and date of birth are required." });
+  if (!name || !dob || !id || !phone) {
+    return res.status(400).json({ message: "Name, DOB, ID, and phone number are required." });
   }
 
   try {
     const result = await pool.query(
-      "INSERT INTO patient (name, dob) VALUES ($1, $2) RETURNING *",
-      [name, dob]
+      `INSERT INTO patient (patientid, name, dob, relative_name, phone, email, address, latitude, longitude) 
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING *`,
+      [id, name, dob, relative_name, phone, email || null, address || null, latitude || null, longitude || null]
     );
+
     res.status(201).json(result.rows[0]);
   } catch (error) {
     console.error("Error adding patient:", error);
     res.status(500).json({ message: "Server error" });
   }
 });
+
 
 //endpoint to fetch appointments by patient ID
 
