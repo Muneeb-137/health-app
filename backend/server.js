@@ -22,10 +22,10 @@ app.use(express.json()); // for parsing JSON request bodies
 // Muneeb's db connection
 const pool = new Pool({
   user: "postgres",
-  host: "10.0.0.130",
+  host: "localhost",
   database: "SE3350",
   password: "SE3350",
-  port: 5432,
+  port: 5433,
 });
 
 // Test database connection

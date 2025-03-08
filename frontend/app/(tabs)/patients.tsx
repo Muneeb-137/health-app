@@ -10,6 +10,7 @@ import { useEffect, useState } from "react";
 import React from "react";
 import SearchBar from "@/components/SearchBar";
 import { useRouter } from "expo-router";
+import { useFocusEffect } from "@react-navigation/native"; // For auto refreshing
 
 export default function HomeScreen() {
   const [patients, setPatients] = useState<Patient[]>([]);
@@ -25,10 +26,9 @@ export default function HomeScreen() {
     dob: string;
   };
 
-  useEffect(() => {
     const fetchPatients = async () => {
       try {
-        const response = await fetch("http://10.0.0.130:5001/patient");
+        const response = await fetch("http://192.168.0.140:5001/patient");
         if (!response.ok) {
           throw new Error(`HTTP error! Status: ${response.status}`);
         }
@@ -42,14 +42,13 @@ export default function HomeScreen() {
         setLoading(false);
       }
     };
-  
-    fetchPatients();
-  
-    // Refresh the patient list every time
-    const focusListener = navigation.addListener("focus", fetchPatients);
-    return focusListener;
-  }, [navigation]);
-  
+
+    // Re-fetch patients every time the screen is focused
+    useFocusEffect(
+      React.useCallback(() => {
+        fetchPatients();
+      }, [])
+    );
 
   // Toggle patient details visibility
   const togglePatientDetails = (id: string) => {
