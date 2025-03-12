@@ -23,7 +23,7 @@ app.use(express.json()); // for parsing JSON request bodies
 const pool = new Pool({
   user: "postgres",
   host: "localhost",
-  database: "SE3350",
+  database: "se3350",
   password: "SE3350",
   port: 5433,
 });
@@ -79,6 +79,27 @@ app.post("/patient", async (req, res) => {
     res.status(201).json(result.rows[0]);
   } catch (error) {
     console.error("Error adding patient:", error);
+    res.status(500).json({ message: "Server error" });
+  }
+});
+
+// Add New User (Admin Functionality)
+app.post("/users", async (req, res) => {
+  const { name, email, password, role } = req.body;
+
+  if (!name || !email || !password) {
+    return res.status(400).json({ message: "Name, email, and password are required." });
+  }
+
+  try {
+    const result = await pool.query(
+      `INSERT INTO users (name, email, password, role) 
+       VALUES ($1, $2, $3, $4) RETURNING *`,
+      [name, email, password, role || "staff"] // Default role as "staff"
+    );
+    res.status(201).json(result.rows[0]);
+  } catch (error) {
+    console.error("Error adding user:", error);
     res.status(500).json({ message: "Server error" });
   }
 });
