@@ -7,6 +7,7 @@ import { useRouter } from "expo-router";
 
 export default function UserSettings() {
     const router = useRouter();
+    const {role} = useAuth();
 
     return (
         <ThemedView style={styles.container}>
@@ -17,10 +18,12 @@ export default function UserSettings() {
                 <Text style={styles.buttonText}>Logout</Text>
             </TouchableOpacity>
 
-        
+        {role === "admin" && (
             <TouchableOpacity style={styles.button} onPress={() => router.push("/newUser")}>
-                <Text style={styles.buttonText}>Add New User</Text>
-            </TouchableOpacity>
+            <Text style={styles.buttonText}>Add New User</Text>
+        </TouchableOpacity>
+        )}
+
 
             
             <TouchableOpacity style={styles.button} onPress={() => router.push("/userStatus")}>
