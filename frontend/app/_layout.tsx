@@ -38,6 +38,16 @@ function RootLayoutNav() {
         <Stack.Screen name="userSettings" options={{ headerShown: true, title: "User Settings" }} />
         <Stack.Screen name="appointments" options={{ headerShown: true, title: "Appointments" }} />
         <Stack.Screen name="newPatient" options={{ headerShown: true, title: "New Patient" }} />
+
+        <Stack.Screen
+          name="adminQuestionnaire"
+          options={{ headerShown: true, title: "Manage Questionnaire" }}
+        />
+        <Stack.Screen
+          name="appointmentQuestionnaire"
+          options={{ headerShown: true, title: "Appointment Questionnaire" }}
+        />
+      
       </Stack>
     </>
   );

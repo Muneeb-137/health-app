@@ -23,7 +23,7 @@ app.use(express.json()); // for parsing JSON request bodies
 const pool = new Pool({
   user: "postgres",
   host: "localhost",
-  database: "se3350",
+  database: "SE3350",
   password: "SE3350",
   port: 5433,
 });
@@ -130,6 +130,108 @@ app.get("/appointments/:patientID", async (req, res) => {
   } catch (error) {
     console.error("Error fetching appointments:", error);
     res.status(500).json({ error: "Internal Server Error" });
+  }
+});
+
+// Appointment questionnaire 
+app.get("/questionnaire/questions", async (req, res) => {
+  try {
+    const result = await pool.query(`
+      SELECT q.*, json_agg(json_build_object('optionID', o.optionID, 'optionText', o.optionText)) AS options
+      FROM QuestionnaireQuestions q
+      LEFT JOIN QuestionnaireOptions o ON q.questionID = o.questionID
+      GROUP BY q.questionID
+    `);
+    res.json(result.rows);
+  } catch (error) {
+    console.error("Error fetching questions:", error);
+    res.status(500).json({ message: "Server error" });
+  }
+});
+
+// Admin to delete a question
+app.delete("/questionnaire/questions/:id", async (req, res) => {
+  const { id } = req.params;
+  try {
+    await pool.query(`DELETE FROM QuestionnaireQuestions WHERE questionID = $1`, [id]);
+    res.json({ message: "Question deleted successfully" });
+  } catch (error) {
+    console.error("Error deleting question:", error);
+    res.status(500).json({ message: "Server error" });
+  }
+});
+
+// Add a secondary question under a primary
+app.post("/questionnaire/questions/:parentID/secondary", async (req, res) => {
+  const { parentID } = req.params;
+  const { questionText, requiresFollowUp, options } = req.body;
+
+  try {
+    const secondaryQuestion = await pool.query(
+      `INSERT INTO QuestionnaireQuestions (category, questionText, requiresFollowUp, parentQuestionID)
+       VALUES ('', $1, $2, $3) RETURNING *`,
+      [questionText, requiresFollowUp, parentID]
+    );
+
+    const questionID = secondaryQuestion.rows[0].questionid;
+
+    const insertedOptions = await Promise.all(
+      options.map(option =>
+        pool.query(
+          `INSERT INTO QuestionnaireOptions (questionID, optionText) VALUES ($1, $2) RETURNING *`,
+          [questionID, option]
+        )
+      )
+    );
+
+    res.status(201).json({ secondaryQuestion: secondaryQuestion.rows[0], options: insertedOptions.map(o => o.rows[0]) });
+  } catch (error) {
+    console.error("Error adding secondary question:", error);
+    res.status(500).json({ message: "Server error" });
+  }
+});
+
+
+// Update answer on Appointment Questionnaire
+app.post("/appointments/:id/answers", async (req, res) => {
+  const { id } = req.params;
+  const { answers } = req.body;
+
+  try {
+    const upserts = answers.map((a) =>
+      pool.query(
+        `
+        INSERT INTO AppointmentAnswers (appointmentID, questionID, selectedOption)
+        VALUES ($1, $2, $3)
+        ON CONFLICT (appointmentID, questionID)
+        DO UPDATE SET selectedOption = EXCLUDED.selectedOption;
+        `,
+        [id, a.questionID, a.selectedOption]
+      )
+    );
+
+    await Promise.all(upserts);
+    res.json({ message: "Answers saved." });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Server error" });
+  }
+});
+
+// Fetch saved answers
+app.get("/appointments/:id/answers", async (req, res) => {
+  const { id } = req.params;
+  try {
+    const result = await pool.query(`
+      SELECT questionID, selectedOption
+      FROM AppointmentAnswers
+      WHERE appointmentID = $1
+    `, [id]);
+
+    res.json(result.rows);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Server error" });
   }
 });
 

@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from "react";
-import { View, Text, FlatList, ActivityIndicator, StyleSheet } from "react-native";
+import { View, Text, FlatList, ActivityIndicator, StyleSheet, TouchableOpacity,  } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import axios from "axios";
 import { Collapsible } from "@/components/Collapsible";
+import { useRouter } from "expo-router";
 
 
 // outlines the structure of each appointment object coming from the server.
@@ -19,6 +20,8 @@ const AppointmentsScreen = () => {
   const params = useLocalSearchParams();
   const patientID = typeof params.patientID === "string" ? params.patientID : "";
 
+  const router = useRouter();
+
  // Local state to store appointments data and a loading flag
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [loading, setLoading] = useState(true);
@@ -34,7 +37,7 @@ const AppointmentsScreen = () => {
   const fetchAppointments = async () => {
     try {
       // Sends GET request to the server endpoint for appointments of the patient
-      const response = await axios.get<Appointment[]>(`http://192.168.0.140:5001/appointments/${patientID}`);
+      const response = await axios.get<Appointment[]>(`http://192.168.2.89:5001/appointments/${patientID}`);
       console.log("Fetched Appointments:", response.data);
 
       // Clean the response data to ensure all fields have a valid value
@@ -94,6 +97,14 @@ const AppointmentsScreen = () => {
                   <Text style={styles.text}>Date & Time: {formattedDate}</Text>
                   <Text style={styles.text}>Health Concern: {item.healthConcern}</Text>
                   <Text style={styles.text}>Preferred Contact: {item.preferredContactMethod}</Text>
+                  
+                  <TouchableOpacity
+                    style={styles.button}
+                    onPress={() => router.push(`/appointmentQuestionnaire?appointmentID=${item.appointmentID}`)}
+                  >
+                    <Text style={styles.buttonText}>Appointment Questionnaire Form</Text>
+                  </TouchableOpacity>
+
                 </Collapsible>
               </View>
             );
@@ -139,6 +150,21 @@ const styles = StyleSheet.create({
     color: "#333",
     marginVertical: 4,
   },
+  button: {
+    backgroundColor: "#007BFF", // Blue button
+    paddingVertical: 12,
+    paddingHorizontal: 40,
+    borderRadius: 8,
+    elevation: 2,
+    marginTop: 10, // Space above button
+  },
+  buttonText: {
+    color: "#FFF", // White text
+    fontSize: 16,
+    fontWeight: "600",
+    textAlign: "center",
+  },
+  
 });
 
 export default AppointmentsScreen;

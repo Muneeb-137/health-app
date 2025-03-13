@@ -18,10 +18,19 @@ export default function UserSettings() {
                 <Text style={styles.buttonText}>Logout</Text>
             </TouchableOpacity>
 
-        {role === "admin" && (
-            <TouchableOpacity style={styles.button} onPress={() => router.push("/newUser")}>
-            <Text style={styles.buttonText}>Add New User</Text>
-        </TouchableOpacity>
+        {role?.toLowerCase() === "admin" && (
+            <>
+                <TouchableOpacity style={styles.button} onPress={() => router.push("/newUser")}>
+                    <Text style={styles.buttonText}>Add New User</Text>
+                </TouchableOpacity>
+            
+                <TouchableOpacity
+                    style={styles.button}
+                    onPress={() => router.push("/adminQuestionnaire")}
+                >
+                <Text style={styles.buttonText}>Manage Questionnaire</Text>
+                </TouchableOpacity>
+            </>
         )}
 
 

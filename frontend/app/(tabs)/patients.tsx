@@ -28,7 +28,7 @@ export default function HomeScreen() {
 
     const fetchPatients = async () => {
       try {
-        const response = await fetch("http://192.168.0.140:5001/patient");
+        const response = await fetch("http://192.168.2.89:5001/patient");
         if (!response.ok) {
           throw new Error(`HTTP error! Status: ${response.status}`);
         }
