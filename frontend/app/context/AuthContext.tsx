@@ -3,7 +3,8 @@ import React, { createContext, useContext, useState } from 'react';
 type AuthContextType = {
   isAuthenticated: boolean;
   role: string | null;
-  login: (role: string) => void;
+  email: string | null;
+  login: (email: string, role: string) => void; //login requires both email and role
   logout: () => void;
   
 };
@@ -13,20 +14,24 @@ const AuthContext = createContext<AuthContextType | null>(null);
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [role , setRole] = useState<string | null>(null);
+  const [email, setEmail] = useState<string | null>(null); //state to store user's email
 
-  const login = (role: string ) => {
+  //login function sets email, role, and updates auth state
+  const login = (email: string, role: string) => {
     setIsAuthenticated(true);
+    setEmail(email);
     setRole(role);
-    console.log("🔍 Role stored in AuthContext:", role);
+    console.log("🔍 Email and Role stored in AuthContext:", email, role);
   };
 
   const logout = () => {
     setIsAuthenticated(false);
     setRole(null);
+    setEmail(null);
   };
 
   return (
-    <AuthContext.Provider value={{ isAuthenticated, role, login, logout }}>
+    <AuthContext.Provider value={{ isAuthenticated, role, email, login, logout }}>
       {children}
     </AuthContext.Provider>
   );

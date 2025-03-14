@@ -33,6 +33,13 @@ export default function UserSettings() {
             </>
         )}
 
+<TouchableOpacity
+  style={styles.button}
+  onPress={() => router.push("/changePassword")}
+>
+  <Text style={styles.buttonText}>Change Password</Text>
+</TouchableOpacity>
+
 
             
             <TouchableOpacity style={styles.button} onPress={() => router.push("/userStatus")}>

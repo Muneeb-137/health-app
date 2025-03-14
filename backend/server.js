@@ -22,10 +22,10 @@ app.use(express.json()); // for parsing JSON request bodies
 // Muneeb's db connection
 const pool = new Pool({
   user: "postgres",
-  host: "localhost",
+  host: "10.0.0.130",
   database: "SE3350",
   password: "SE3350",
-  port: 5433,
+  port: 5432,
 });
 
 // Test database connection
@@ -238,6 +238,36 @@ app.get("/appointments/:id/answers", async (req, res) => {
 // Login route
 const loginRoute = require("./login");
 app.use("/login", loginRoute);
+
+app.post("/change-password", async (req, res) => {
+  const { email, currentPassword, newPassword } = req.body;
+
+  if (!email || !currentPassword || !newPassword) {
+    return res.status(400).json({ message: "All fields are required." });
+  }
+
+  try {
+    const result = await pool.query("SELECT * FROM users WHERE email = $1", [email]);
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ message: "User not found." });
+    }
+
+    const user = result.rows[0];
+
+    if (user.password !== currentPassword) {
+      return res.status(401).json({ message: "Current password is incorrect." });
+    }
+
+    await pool.query("UPDATE users SET password = $1 WHERE email = $2", [newPassword, email]);
+
+    res.json({ message: "Password updated successfully." });
+  } catch (error) {
+    console.error("Error changing password:", error);
+    res.status(500).json({ message: "Server error." });
+  }
+});
+
 
 // Start Server
 app.listen(port, '0.0.0.0', () => {
