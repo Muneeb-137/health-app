@@ -268,6 +268,23 @@ app.post("/change-password", async (req, res) => {
   }
 });
 
+//get camp assignment based on the staff id's
+app.get("/user/camps/:userID", async (req, res) => {
+  const { userID } = req.params;
+  try {
+    const result = await pool.query(`
+      SELECT hc.campid, hc.location, TO_CHAR(hc.date, 'YYYY-MM-DD') as date
+      FROM staffassignment sa
+      JOIN healthcamp hc ON sa.campid = hc.campid
+      WHERE sa.userid = $1
+    `, [userID]);
+    res.json(result.rows);
+  } catch (err) {
+    console.error("Error getting user camps:", err);
+    res.status(500).json({ message: "Server error" });
+  }
+});
+
 
 // Start Server
 app.listen(port, '0.0.0.0', () => {

@@ -14,7 +14,7 @@ export default function LoginScreen() {
 
     const handleLogin = async () => {
         try {
-            const response = await fetch("http://10.0.0.130:5001/login", { // CHANGE 192.168.2.18 to your own IP address, http://localhost:5001 does not work with Expo go
+            const response = await fetch("http://10.0.0.202:5001/login", { // CHANGE 192.168.2.18 to your own IP address, http://localhost:5001 does not work with Expo go
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
@@ -23,14 +23,14 @@ export default function LoginScreen() {
             });
 
             const data = await response.json();
-            console.log("🔍 Backend response user data:", data.user);
+            console.log("Backend response user data:", data.user);
 
             if (response.ok) {
                 Alert.alert("Success", "Login successful!");
                 console.log("User Data:", data.user); 
 
                 const role = data.user.role;
-                login(data.user.email, role); //passes both email and role from backend response 
+                login(data.user); //passes both email and role from backend response 
                 router.replace("/(tabs)/home"); 
             } else {
                 Alert.alert("Error", data.message);
