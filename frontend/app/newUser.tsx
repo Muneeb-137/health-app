@@ -1,127 +1,98 @@
 import React, { useState } from "react";
-import {
-  StyleSheet,
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  Alert,
-} from "react-native";
+import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert } from "react-native";
 import { useRouter } from "expo-router";
 import { ThemedView } from "@/components/ThemedView";
 
 export default function NewUserScreen() {
-  const router = useRouter();
-
-  // State variables for input fields
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [role, setRole] = useState("clinical"); // default to clinical
+  const router = useRouter();
 
-  // Function to handle new user creation
   const handleAddUser = async () => {
-    if (!name || !email || !password) {
+    if (!name || !email || !password || !role) {
       Alert.alert("Error", "All fields are required.");
       return;
     }
 
     try {
-      const response = await fetch("http://10.0.0.130:5001/users", {
+      const response = await fetch("http://10.0.0.202:5001/users", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ name, email, password, role: "staff" }), // Default role as "staff"
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, email, password, role }),
       });
 
       const data = await response.json();
 
       if (response.ok) {
-        Alert.alert("Success", "New user added successfully!");
+        Alert.alert("Success", "New user created.");
         setName("");
         setEmail("");
         setPassword("");
-        router.push("/userSettings"); // Navigate back to settings page
+        setRole("clinical");
+        router.back(); // go back to settings or wherever you came from
       } else {
-        Alert.alert("Error", data.message || "Failed to add user.");
+        Alert.alert("Error", data.message || "Could not create user.");
       }
     } catch (error) {
-      console.error("Error adding user:", error);
-      Alert.alert("Error", "Something went wrong. Please try again.");
+      console.error("Add user error:", error);
+      Alert.alert("Error", "Something went wrong.");
     }
   };
 
   return (
     <ThemedView style={styles.container}>
-      <Text style={styles.title}>Add New Staff</Text>
+      <Text style={styles.header}>Add New Staff</Text>
 
-      {/* Input Fields */}
-      <TextInput
-        style={styles.input}
-        placeholder="Name"
-        value={name}
-        onChangeText={setName}
-      />
-      <TextInput
-        style={styles.input}
-        placeholder="Email"
-        keyboardType="email-address"
-        autoCapitalize="none"
-        value={email}
-        onChangeText={setEmail}
-      />
-      <TextInput
-        style={styles.input}
-        placeholder="Password"
-        secureTextEntry
-        value={password}
-        onChangeText={setPassword}
-      />
+      <TextInput style={styles.input} placeholder="Name" value={name} onChangeText={setName} />
+      <TextInput style={styles.input} placeholder="Email" value={email} onChangeText={setEmail} keyboardType="email-address" />
+      <TextInput style={styles.input} placeholder="Password" value={password} onChangeText={setPassword} secureTextEntry />
 
-      {/* Add New Staff Button */}
-      <TouchableOpacity style={styles.button} onPress={handleAddUser}>
-        <Text style={styles.buttonText}>Add New Staff</Text>
+      {/* Simple role switch */}
+      <View style={styles.roleButtons}>
+        <TouchableOpacity onPress={() => setRole("clinical")} style={[styles.roleButton, role === "clinical" && styles.selected]}>
+          <Text style={styles.roleText}>Clinical</Text>
+        </TouchableOpacity>
+        <TouchableOpacity onPress={() => setRole("non-clinical")} style={[styles.roleButton, role === "non-clinical" && styles.selected]}>
+          <Text style={styles.roleText}>Non-Clinical</Text>
+        </TouchableOpacity>
+      </View>
+
+      <TouchableOpacity style={styles.submitButton} onPress={handleAddUser}>
+        <Text style={styles.submitText}>Add New Staff</Text>
       </TouchableOpacity>
     </ThemedView>
   );
 }
 
-// Styles
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    backgroundColor: "#F5F5F5",
-    paddingHorizontal: 20,
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: "bold",
-    marginBottom: 20,
-    color: "#333",
-  },
+  container: { flex: 1, justifyContent: "center", alignItems: "center", padding: 20 },
+  header: { fontSize: 24, fontWeight: "bold", marginBottom: 20 },
   input: {
-    width: "90%",
+    width: "100%",
     height: 50,
-    backgroundColor: "#FFF",
-    borderRadius: 8,
+    borderColor: "#ccc",
     borderWidth: 1,
-    borderColor: "#DDD",
+    borderRadius: 8,
     paddingHorizontal: 15,
-    fontSize: 16,
     marginBottom: 15,
   },
-  button: {
-    backgroundColor: "#6A5ACD",
-    paddingVertical: 12,
-    paddingHorizontal: 40,
+  roleButtons: { flexDirection: "row", justifyContent: "space-between", marginBottom: 20 },
+  roleButton: {
+    padding: 10,
     borderRadius: 8,
-    marginTop: 20,
+    borderWidth: 1,
+    borderColor: "#007BFF",
+    marginHorizontal: 5,
   },
-  buttonText: {
-    color: "#FFF",
-    fontSize: 16,
-    fontWeight: "600",
+  selected: { backgroundColor: "#007BFF" },
+  roleText: { color: "#fff", fontWeight: "600" },
+  submitButton: {
+    backgroundColor: "#007BFF",
+    paddingVertical: 12,
+    paddingHorizontal: 30,
+    borderRadius: 8,
   },
+  submitText: { color: "#fff", fontSize: 16, fontWeight: "bold" },
 });

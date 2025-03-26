@@ -3,7 +3,7 @@ const router = express.Router();
 const cors = require("cors");
 const { Pool } = require("pg");
 
-// Michelles db connection, change to your own!
+// Michelles db connection, change to your own
 const pool = new Pool({
     user: "postgres",
     host: "10.0.0.130",

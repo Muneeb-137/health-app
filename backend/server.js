@@ -83,21 +83,21 @@ app.post("/patient", async (req, res) => {
   }
 });
 
-// Add New User (Admin Functionality)
+// Add New User (Admin use)
 app.post("/users", async (req, res) => {
   const { name, email, password, role } = req.body;
 
-  if (!name || !email || !password) {
-    return res.status(400).json({ message: "Name, email, and password are required." });
+  if (!name || !email || !password || !role) {
+    return res.status(400).json({ message: "All fields are required." });
   }
 
   try {
     const result = await pool.query(
-      `INSERT INTO users (name, email, password, role) 
-       VALUES ($1, $2, $3, $4) RETURNING *`,
-      [name, email, password, role || "staff"] // Default role as "staff"
+      "INSERT INTO users (name, email, password, role) VALUES ($1, $2, $3, $4) RETURNING *",
+      [name, email, password, role]
     );
-    res.status(201).json(result.rows[0]);
+
+    res.status(201).json({ message: "User created successfully", user: result.rows[0] });
   } catch (error) {
     console.error("Error adding user:", error);
     res.status(500).json({ message: "Server error" });
