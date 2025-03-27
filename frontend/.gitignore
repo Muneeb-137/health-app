@@ -8,6 +8,7 @@ node_modules/
 dist/
 web-build/
 expo-env.d.ts
+.expo-shared/
 
 # Native
 *.orig.*
@@ -16,9 +17,22 @@ expo-env.d.ts
 *.p12
 *.key
 *.mobileprovision
+ios/
+android/
+build/
+*.xcworkspace
+*.xcuserstate
+*.xcuserdata
+*.xcodeproj/project.xcworkspace/
+*.xcodeproj/xcuserdata/
+*.xcodeproj/xcshareddata/
+*.gradle/
+*.idea/
+*.iml
 
 # Metro
 .metro-health-check*
+.cache/
 
 # debug
 npm-debug.*
@@ -30,9 +44,12 @@ yarn-error.*
 *.pem
 
 # local env files
+.env
 .env*.local
 
 # typescript
 *.tsbuildinfo
 
+# Other
+*.log
 app-example
