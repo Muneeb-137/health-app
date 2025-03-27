@@ -22,10 +22,10 @@ app.use(express.json()); // for parsing JSON request bodies
 // Muneeb's db connection
 const pool = new Pool({
   user: "postgres",
-  host: "10.0.0.130",
+  host: "localhost",
   database: "SE3350",
   password: "SE3350",
-  port: 5432,
+  port: 5433,
 });
 
 // Test database connection
@@ -234,6 +234,105 @@ app.get("/appointments/:id/answers", async (req, res) => {
     res.status(500).json({ message: "Server error" });
   }
 });
+
+app.post("/questionnaire/questions", async (req, res) => {
+  const { category, questionText, requiresFollowUp, options } = req.body;
+
+  if (!category || !questionText || !options || options.length === 0) {
+    return res.status(400).json({ message: "Missing required fields." });
+  }
+
+  try {
+    const result = await pool.query(
+      `INSERT INTO QuestionnaireQuestions (category, questionText, requiresFollowUp, parentQuestionID)
+       VALUES ($1, $2, $3, NULL) RETURNING questionID`,
+      [category, questionText, requiresFollowUp]
+    );
+
+    const questionID = result.rows[0].questionid;
+
+    // Insert options
+    await Promise.all(
+      options.map(opt =>
+        pool.query(
+          `INSERT INTO QuestionnaireOptions (questionID, optionText) VALUES ($1, $2)`,
+          [questionID, opt]
+        )
+      )
+    );
+
+    res.status(201).json({ message: "Question created successfully", questionID });
+  } catch (error) {
+    console.error("Error creating question:", error);
+    res.status(500).json({ message: "Server error" });
+  }
+});
+ 
+app.put("/questionnaire/questions/:id", async (req, res) => {
+  const { id } = req.params;
+  const { questionText, requiresFollowUp, options } = req.body;
+
+  if (!questionText || !options || options.length === 0) {
+    return res.status(400).json({ message: "Missing required fields." });
+  }
+
+  try {
+    await pool.query(
+      `UPDATE QuestionnaireQuestions
+       SET questionText = $1, requiresFollowUp = $2
+       WHERE questionID = $3`,
+      [questionText, requiresFollowUp, id]
+    );
+
+    // Delete old options first
+    await pool.query(`DELETE FROM QuestionnaireOptions WHERE questionID = $1`, [id]);
+
+    // Insert new options
+    await Promise.all(
+      options.map(opt =>
+        pool.query(
+          `INSERT INTO QuestionnaireOptions (questionID, optionText) VALUES ($1, $2)`,
+          [id, opt]
+        )
+      )
+    );
+
+    res.json({ message: "Question updated successfully" });
+  } catch (error) {
+    console.error("Error updating question:", error);
+    res.status(500).json({ message: "Server error" });
+  }
+});
+
+app.delete("/questionnaire/questions/:id", async (req, res) => {
+  const { id } = req.params;
+
+  try {
+    // 1. Delete options for secondary questions
+    await pool.query(`
+      DELETE FROM QuestionnaireOptions
+      WHERE questionID IN (
+        SELECT questionID FROM QuestionnaireQuestions WHERE parentQuestionID = $1
+      )
+    `, [id]);
+
+    // 2. Delete the secondary questions themselves
+    await pool.query(`DELETE FROM QuestionnaireQuestions WHERE parentQuestionID = $1`, [id]);
+
+    // 3. Delete options for the main question
+    await pool.query(`DELETE FROM QuestionnaireOptions WHERE questionID = $1`, [id]);
+
+    // 4. Delete the main question
+    await pool.query(`DELETE FROM QuestionnaireQuestions WHERE questionID = $1`, [id]);
+
+    res.json({ message: "Question and related data deleted successfully" });
+  } catch (error) {
+    console.error("Error deleting question:", error);
+    res.status(500).json({ message: "Server error" });
+  }
+});
+
+
 
 // Login route
 const loginRoute = require("./login");

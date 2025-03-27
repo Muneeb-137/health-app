@@ -37,7 +37,7 @@ const AppointmentsScreen = () => {
   const fetchAppointments = async () => {
     try {
       // Sends GET request to the server endpoint for appointments of the patient
-      const response = await axios.get<Appointment[]>(`http://10.0.0.130:5001/appointments/${patientID}`);
+      const response = await axios.get<Appointment[]>(`http://192.168.2.89:5001/appointments/${patientID}`);
       console.log("Fetched Appointments:", response.data);
 
       // Clean the response data to ensure all fields have a valid value

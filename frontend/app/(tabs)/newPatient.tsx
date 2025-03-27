@@ -22,7 +22,7 @@ export default function NewPatientScreen() {
         }
 
         try {
-            const response = await fetch("http://10.0.0.130:5001/patient", {
+            const response = await fetch("http://192.168.2.89:5001/patient", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({

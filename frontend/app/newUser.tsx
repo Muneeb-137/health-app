@@ -17,7 +17,7 @@ export default function NewUserScreen() {
     }
 
     try {
-      const response = await fetch("http://10.0.0.202:5001/users", {
+      const response = await fetch("http://192.168.2.89:5001/users", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name, email, password, role }),

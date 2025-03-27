@@ -14,7 +14,7 @@ export default function LoginScreen() {
 
     const handleLogin = async () => {
         try {
-            const response = await fetch("http://10.0.0.202:5001/login", { // CHANGE 192.168.2.18 to your own IP address, http://localhost:5001 does not work with Expo go
+            const response = await fetch("http://192.168.2.89:5001/login", { // CHANGE 192.168.2.18 to your own IP address, http://localhost:5001 does not work with Expo go
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",

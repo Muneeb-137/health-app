@@ -6,10 +6,10 @@ const { Pool } = require("pg");
 // Michelles db connection, change to your own
 const pool = new Pool({
     user: "postgres",
-    host: "10.0.0.130",
+    host: "localhost",
     database: "SE3350",
     password: "SE3350",
-    port: 5432,
+    port: 5433,
 });
 
 router.post("/", async (req, res) => {

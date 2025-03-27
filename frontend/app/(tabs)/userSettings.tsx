@@ -6,8 +6,9 @@ import { useRouter } from "expo-router";
 
 export default function UserSettings() {
     const router = useRouter();
-    const { user } = useAuth(); // ✅ Use user object from context
-    const role = user?.role?.toLowerCase(); // safely access role
+    // const { user } = useAuth(); // ✅ Use user object from context
+    // const role = user?.role?.toLowerCase(); // safely access role
+    const {role} = useAuth();
 
     return (
         <ThemedView style={styles.container}>
@@ -18,7 +19,7 @@ export default function UserSettings() {
             </TouchableOpacity>
 
             {/* Only clinical and admin can add users or manage questionnaires */}
-            {(role === "admin" || role === "clinical") && (
+            {/* {(role === "admin" || role === "clinical") && (
                 <>
                     <TouchableOpacity style={styles.button} onPress={() => router.push("/newUser")}>
                         <Text style={styles.buttonText}>Add New User</Text>
@@ -32,6 +33,21 @@ export default function UserSettings() {
                             <Text style={styles.buttonText}>Manage Questionnaire</Text>
                         </TouchableOpacity>
                     )}
+                </>
+            )} */}
+
+            {role?.toLowerCase() === "admin" && (
+                <>
+                    <TouchableOpacity style={styles.button} onPress={() => router.push("/newUser")}>
+                        <Text style={styles.buttonText}>Add New User</Text>
+                    </TouchableOpacity>
+                
+                    <TouchableOpacity
+                        style={styles.button}
+                        onPress={() => router.push("/adminQuestionnaire")}
+                    >
+                    <Text style={styles.buttonText}>Manage Questionnaire</Text>
+                    </TouchableOpacity>
                 </>
             )}
 

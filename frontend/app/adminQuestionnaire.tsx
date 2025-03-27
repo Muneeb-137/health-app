@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, TextInput, Button, FlatList, TouchableOpacity, Alert, StyleSheet, ScrollView } from 'react-native';
+import { View, Text, TextInput, FlatList, TouchableOpacity, Alert, StyleSheet } from 'react-native';
 import axios from 'axios';
 
 type Option = {
@@ -26,7 +26,7 @@ export default function AdminQuestionnaire() {
   // Fetch existing questions
   const fetchQuestions = async () => {
     try {
-      const res = await axios.get('http://10.0.0.130:5001/questionnaire/questions');
+      const res = await axios.get('http://192.168.2.89:5001/questionnaire/questions');
       setQuestions(res.data);
     } catch (error) {
       console.error('Error fetching questions:', error);
@@ -45,7 +45,7 @@ export default function AdminQuestionnaire() {
     try {
       if (editingQuestion) {
         // Update existing question
-        await axios.put(`http://10.0.0.130:5001/questionnaire/questions/${editingQuestion.questionid}`, {
+        await axios.put(`http://192.168.2.89:5001/questionnaire/questions/${editingQuestion.questionid}`, {
           questionText: newQuestionText,
           requiresFollowUp,
           options: optionsArray,
@@ -53,7 +53,7 @@ export default function AdminQuestionnaire() {
         Alert.alert('Updated', 'Question updated successfully.');
       } else {
         // Create new question
-        await axios.post('http://10.0.0.130:5001/questionnaire/questions', {
+        await axios.post('http://192.168.2.89:5001/questionnaire/questions', {
           category,
           questionText: newQuestionText,
           requiresFollowUp,
@@ -81,7 +81,7 @@ export default function AdminQuestionnaire() {
         style: 'destructive',
         onPress: async () => {
           try {
-            await axios.delete(`http://10.0.0.130:5001/questionnaire/questions/${id}`);
+            await axios.delete(`http://192.168.2.89:5001/questionnaire/questions/${id}`);
             Alert.alert('Deleted', 'Question removed successfully.');
             fetchQuestions(); // Refresh list
           } catch (error) {
@@ -107,75 +107,76 @@ export default function AdminQuestionnaire() {
   }, []);
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.title}>Admin Questionnaire Manager</Text>
+    <FlatList
+      ListHeaderComponent={
+        <View style={styles.container}>
+          <Text style={styles.title}>Admin Questionnaire Manager</Text>
 
-      <TextInput
-        style={styles.input}
-        placeholder="Question Text"
-        value={newQuestionText}
-        onChangeText={setNewQuestionText}
-      />
+          <TextInput
+            style={styles.input}
+            placeholder="Question Text"
+            value={newQuestionText}
+            onChangeText={setNewQuestionText}
+          />
 
-      <TextInput
-        style={styles.input}
-        placeholder="Options (comma separated)"
-        value={newOptions}
-        onChangeText={setNewOptions}
-      />
+          <TextInput
+            style={styles.input}
+            placeholder="Options (comma separated)"
+            value={newOptions}
+            onChangeText={setNewOptions}
+          />
 
-      <TextInput
-        style={styles.input}
-        placeholder="Category (e.g., Ophthalmology History)"
-        value={category}
-        onChangeText={setCategory}
-      />
+          <TextInput
+            style={styles.input}
+            placeholder="Category (e.g., Ophthalmology History)"
+            value={category}
+            onChangeText={setCategory}
+          />
 
-      <TouchableOpacity
-        style={[styles.button, requiresFollowUp && styles.buttonActive]}
-        onPress={() => setRequiresFollowUp(!requiresFollowUp)}
-      >
-        <Text style={styles.buttonText}>
-          {requiresFollowUp ? 'Requires Follow-Up: Yes' : 'Requires Follow-Up: No'}
-        </Text>
-      </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.button, requiresFollowUp && styles.buttonActive]}
+            onPress={() => setRequiresFollowUp(!requiresFollowUp)}
+          >
+            <Text style={styles.buttonText}>
+              {requiresFollowUp ? 'Requires Follow-Up: Yes' : 'Requires Follow-Up: No'}
+            </Text>
+          </TouchableOpacity>
 
-      <TouchableOpacity style={styles.saveButton} onPress={handleSaveQuestion}>
-        <Text style={styles.saveButtonText}>
-          {editingQuestion ? 'Update Question' : 'Add New Question'}
-        </Text>
-      </TouchableOpacity>
+          <TouchableOpacity style={styles.saveButton} onPress={handleSaveQuestion}>
+            <Text style={styles.saveButtonText}>
+              {editingQuestion ? 'Update Question' : 'Add New Question'}
+            </Text>
+          </TouchableOpacity>
 
-      <Text style={styles.sectionTitle}>Existing Questions</Text>
+          <Text style={styles.sectionTitle}>Existing Questions</Text>
+        </View>
+      }
+      contentContainerStyle={{ padding: 20 }}
+      data={questions}
+      keyExtractor={(item) => item.questionid}
+      renderItem={({ item }) => (
+        <View style={styles.questionCard}>
+          <Text style={styles.questionText}>{item.questiontext}</Text>
+          {item.options.map((opt) => (
+            <Text key={opt.optionID} style={styles.optionText}>• {opt.optionText}</Text>
+          ))}
 
-      <FlatList
-        data={questions}
-        keyExtractor={(item) => item.questionid}
-        renderItem={({ item }) => (
-          <View style={styles.questionCard}>
-            <Text style={styles.questionText}>{item.questiontext}</Text>
-            {item.options.map((opt) => (
-              <Text key={opt.optionID} style={styles.optionText}>• {opt.optionText}</Text>
-            ))}
-
-            <View style={styles.actionButtons}>
-              <TouchableOpacity style={styles.editButton} onPress={() => handleEdit(item)}>
-                <Text style={styles.actionText}>Edit</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={styles.deleteButton} onPress={() => handleDelete(item.questionid)}>
-                <Text style={styles.actionText}>Delete</Text>
-              </TouchableOpacity>
-            </View>
+          <View style={styles.actionButtons}>
+            <TouchableOpacity style={styles.editButton} onPress={() => handleEdit(item)}>
+              <Text style={styles.actionText}>Edit</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.deleteButton} onPress={() => handleDelete(item.questionid)}>
+              <Text style={styles.actionText}>Delete</Text>
+            </TouchableOpacity>
           </View>
-        )}
-      />
-    </ScrollView>
+        </View>
+      )}
+    />
   );
 }
 
-// Styles
 const styles = StyleSheet.create({
-  container: { padding: 20, backgroundColor: '#F5F5F5' },
+  container: { paddingBottom: 10 },
   title: { fontSize: 24, fontWeight: 'bold', marginBottom: 20, textAlign: 'center' },
   input: { backgroundColor: '#FFF', borderRadius: 8, padding: 10, marginBottom: 10, borderWidth: 1, borderColor: '#DDD' },
   button: { padding: 10, borderRadius: 8, backgroundColor: '#EEE', marginBottom: 15 },
