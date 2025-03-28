@@ -11,7 +11,15 @@ import { useAuth } from '@/app/context/AuthContext';
 
 export default function TabLayout() {
   const colorScheme = useColorScheme();
-  const { isAuthenticated } = useAuth();
+
+  const { role } = useAuth();
+  console.warn("Role is:", role);
+
+  if (!role) return null;
+
+  const isAdmin = role === "admin";
+
+  // if (loading) return null; // or a loading spinner
 
   return (
     <Tabs
@@ -27,7 +35,14 @@ export default function TabLayout() {
           },
           default: {},
         }),
-      }}>
+      }}
+    >
+      <Tabs.Screen name="home" options={{ title: "Home" }} />
+      <Tabs.Screen name="profile" options={{ title: "Profile" }} />
+
+      {isAdmin && (
+        <Tabs.Screen name="dashboard" options={{ title: "Dashboard" }} />
+      )}
     </Tabs>
   );
 }

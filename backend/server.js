@@ -2,6 +2,7 @@ require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
 const { Pool } = require("pg");
+const request = require("request");
 
 const app = express();
 const port = process.env.PORT || 5001;
@@ -9,6 +10,11 @@ const port = process.env.PORT || 5001;
 // Middleware
 app.use(cors());
 app.use(express.json()); // for parsing JSON request bodies
+
+app.use("/metabase", (req, res) => {
+  const url = `http://localhost:3000${req.url}`;
+  req.pipe(request(url)).pipe(res);
+});
 
 // PostgreSQL Connection Pool
 // const pool = new Pool({
