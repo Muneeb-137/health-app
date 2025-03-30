@@ -46,8 +46,8 @@ export default function AppointmentQuestionnaireScreen() {
     try {
       // Fetch questions and answers in parallel
       const [qRes, aRes] = await Promise.all([
-        axios.get<Question[]>("http://192.168.2.89:5001/questionnaire/questions"),
-        axios.get<Answer[]>(`http://192.168.2.89:5001/appointments/${appointmentID}/answers`),
+        axios.get<Question[]>("http://10.0.0.130:5001/questionnaire/questions"),
+        axios.get<Answer[]>(`http://10.0.0.130:5001/appointments/${appointmentID}/answers`),
       ]);
   
       const ans: Record<string, string> = {};
@@ -90,7 +90,7 @@ export default function AppointmentQuestionnaireScreen() {
 
     try {
       // Send answer to backend to save
-      await axios.post(`http://192.168.2.89:5001/appointments/${appointmentID}/answers`, {
+      await axios.post(`http://10.0.0.130:5001/appointments/${appointmentID}/answers`, {
         answers: [{ questionID, selectedOption: optionID }],
       });
       console.log(`Answer saved: Question ${questionID}, Option ${optionID}`); // DEBUGGING

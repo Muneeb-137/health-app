@@ -16,22 +16,36 @@ export default function TabLayout() {
 
   return (
     <Tabs
-      screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme ?? "light"].tint,
-        headerShown: false,
-        tabBarButton: HapticTab,
-        tabBarBackground: TabBarBackground,
-        tabBarStyle: Platform.select({
-          ios: {
-            // Use a transparent background on iOS to show the blur effect
-            position: "absolute",
-          },
-          default: {},
-        }),
+    screenOptions={{
+      tabBarActiveTintColor: Colors[colorScheme ?? "light"].tint,
+      headerShown: false,
+      tabBarButton: HapticTab,
+      tabBarBackground: TabBarBackground,
+      tabBarStyle: Platform.select({
+        ios: {
+          position: "absolute",
+        },
+        default: {},
+      }),
+    }}
+  >
+    <Tabs.Screen name="home" options={{ title: "Home" }} />
+    <Tabs.Screen name="profile" options={{ title: "Profile" }} />
+  
+    <Tabs.Screen
+      name="allAppointments"
+      options={{
+        title: "All Appointments",
+        tabBarIcon: ({ color, size }) => (
+          <IconSymbol name="calendar" color={color} size={size} />
+        ),
       }}
-    >
-      <Tabs.Screen name="home" options={{ title: "Home" }} />
-      <Tabs.Screen name="profile" options={{ title: "Profile" }} />
-    </Tabs>
+    />
+  
+    {/* Show dashboard tab only for admin users */}
+    {useAuth().role === "admin" && (
+      <Tabs.Screen name="dashboard" options={{ title: "Dashboard" }} />
+    )}
+  </Tabs>
   );
 }

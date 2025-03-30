@@ -42,7 +42,8 @@
     "react-native-search-bar": "^3.5.1",
     "react-native-web": "~0.19.13",
     "react-native-webview": "13.12.5",
-    "react-speech-recognition": "^4.0.0"
+    "react-speech-recognition": "^4.0.0",
+    "@react-native-community/datetimepicker": "8.2.0"
   },
   "devDependencies": {
     "@babel/core": "^7.25.2",

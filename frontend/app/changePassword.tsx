@@ -35,7 +35,7 @@ export default function ChangePasswordScreen() {
 
     try {
         // Sends request to backend to change password
-      const response = await fetch("http://192.168.2.89:5001/change-password", {
+      const response = await fetch("http://10.0.0.130:5001/change-password", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, currentPassword, newPassword }),

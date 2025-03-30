@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { View, Text, TextInput, TouchableOpacity, Alert, StyleSheet, Platform } from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
+import { ScrollView } from "react-native";
 
 let SpeechRecognition: any;
 let useSpeechRecognition: any;
@@ -99,7 +100,7 @@ export default function NewPatientScreen() {
     }
 
     try {
-      const response = await fetch("http://10.0.0.202:5001/patient", {
+      const response = await fetch("http://10.0.0.130:5001/patient", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -130,52 +131,65 @@ export default function NewPatientScreen() {
   };
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>New Patient Registration</Text>
-
-      {renderVoiceInput(id, setID, "ID (Government Issued)", "id", "numeric")}
-      {renderVoiceInput(name, setName, "Full Name", "name")}
-      <TextInput
-        style={styles.input}
-        placeholder="Date of Birth (YYYY-MM-DD)"
-        value={dob}
-        onChangeText={setDob}
-      />
-      {renderVoiceInput(relativeName, setRelativeName, "Relative Contact Name", "relativeName")}
-      {renderVoiceInput(phone, setPhone, "Phone Number", "phone", "phone-pad")}
-      <TextInput
-        style={styles.input}
-        placeholder="Email (Optional)"
-        value={email}
-        onChangeText={setEmail}
-        keyboardType="email-address"
-      />
-      {renderVoiceInput(address, setAddress, "Address (Optional)", "address")}
-      <TextInput
-        style={styles.input}
-        placeholder="Latitude (Optional)"
-        value={latitude}
-        onChangeText={setLatitude}
-        keyboardType="numeric"
-      />
-      <TextInput
-        style={styles.input}
-        placeholder="Longitude (Optional)"
-        value={longitude}
-        onChangeText={setLongitude}
-        keyboardType="numeric"
-      />
-
-      <TouchableOpacity style={styles.button} onPress={handleAddPatient}>
-        <Text style={styles.buttonText}>Add Patient</Text>
-      </TouchableOpacity>
-    </View>
+    <ScrollView contentContainerStyle={styles.scrollContainer}>
+      <View style={styles.container}>
+        <Text style={styles.title}>New Patient Registration</Text>
+        {renderVoiceInput(id, setID, "ID (Government Issued)", "id", "numeric")}
+        {renderVoiceInput(name, setName, "Full Name", "name")}
+        <TextInput
+          style={styles.input}
+          placeholder="Date of Birth (YYYY-MM-DD)"
+          value={dob}
+          onChangeText={setDob}
+        />
+        {renderVoiceInput(relativeName, setRelativeName, "Relative Contact Name", "relativeName")}
+        {renderVoiceInput(phone, setPhone, "Phone Number", "phone", "phone-pad")}
+        <TextInput
+          style={styles.input}
+          placeholder="Email (Optional)"
+          value={email}
+          onChangeText={setEmail}
+          keyboardType="email-address"
+        />
+        {renderVoiceInput(address, setAddress, "Address (Optional)", "address")}
+        <TextInput
+          style={styles.input}
+          placeholder="Latitude (Optional)"
+          value={latitude}
+          onChangeText={setLatitude}
+          keyboardType="numeric"
+        />
+        <TextInput
+          style={styles.input}
+          placeholder="Longitude (Optional)"
+          value={longitude}
+          onChangeText={setLongitude}
+          keyboardType="numeric"
+        />
+  
+        <TouchableOpacity style={styles.button} onPress={handleAddPatient}>
+          <Text style={styles.buttonText}>Add Patient</Text>
+        </TouchableOpacity>
+      </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 20, backgroundColor: "#F5F5F5" },
-  title: { fontSize: 24, fontWeight: "bold", marginBottom: 20, textAlign: "center" },
+  scrollContainer: {
+    paddingBottom: 40,
+  },
+  container: {
+    flex: 1,
+    padding: 20,
+    backgroundColor: "#F5F5F5",
+  },
+  title: {
+    fontSize: 24,
+    fontWeight: "bold",
+    marginBottom: 20,
+    textAlign: "center",
+  },
   input: {
     flex: 1,
     height: 50,
@@ -199,6 +213,11 @@ const styles = StyleSheet.create({
     padding: 15,
     borderRadius: 8,
     alignItems: "center",
+    marginTop: 20,
   },
-  buttonText: { color: "#FFF", fontSize: 16, fontWeight: "600" },
+  buttonText: {
+    color: "#FFF",
+    fontSize: 16,
+    fontWeight: "600",
+  },
 });

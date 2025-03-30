@@ -110,6 +110,29 @@ app.post("/users", async (req, res) => {
   }
 });
 
+// Fetch ALL appointments across all patients
+app.get("/appointments/all", async (req, res) => {
+  try {
+    const result = await pool.query(`
+      SELECT 
+        a.appointmentid AS appointmentid,
+        TO_CHAR(a.appointmentdatetime, 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS appointmentdatetime,
+        a.healthconcern AS healthconcern,
+        a.physicianid AS physicianid,
+        a.preferredcontactmethod AS preferredcontactmethod,
+        p.name AS patient_name
+      FROM appointment a
+      JOIN patient p ON a.patientid = p.id
+      ORDER BY a.appointmentdatetime DESC
+    `);
+    res.json(result.rows);
+  } catch (error) {
+    console.error(" Error in /appointments/all:", error);
+    res.status(500).json({ error: "Internal Server Error" });
+  }
+});
+
+
 
 //endpoint to fetch appointments by patient ID
 
@@ -138,6 +161,30 @@ app.get("/appointments/:patientID", async (req, res) => {
     res.status(500).json({ error: "Internal Server Error" });
   }
 });
+
+// Add New Appointment
+app.post("/appointments", async (req, res) => {
+  const { patientID, physicianID, appointmentDateTime, healthConcern, preferredContactMethod } = req.body;
+
+  if (!patientID || !physicianID || !appointmentDateTime || !healthConcern || !preferredContactMethod) {
+    return res.status(400).json({ message: "All fields are required." });
+  }
+
+  try {
+    const result = await pool.query(
+      `INSERT INTO appointment (patientID, physicianID, appointmentDateTime, healthConcern, preferredContactMethod)
+       VALUES ($1, $2, $3, $4, $5) RETURNING *`,
+      [patientID, physicianID, appointmentDateTime, healthConcern, preferredContactMethod]
+    );
+
+    res.status(201).json({ message: "Appointment created successfully", appointment: result.rows[0] });
+  } catch (error) {
+    console.error("Error creating appointment:", error);
+    res.status(500).json({ message: "Server error" });
+  }
+});
+
+
 
 // Appointment questionnaire 
 app.get("/questionnaire/questions", async (req, res) => {
