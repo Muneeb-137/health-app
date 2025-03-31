@@ -3,6 +3,7 @@ import { View, Text, TextInput, TouchableOpacity, Alert, StyleSheet, Platform } 
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { ScrollView } from "react-native";
+const API_BASE_URL = "http://34.130.194.116:5001";
 
 let SpeechRecognition: any;
 let useSpeechRecognition: any;
@@ -100,7 +101,7 @@ export default function NewPatientScreen() {
     }
 
     try {
-      const response = await fetch("http://10.0.0.130:5001/patient", {
+      const response = await fetch(`${API_BASE_URL}/patient`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

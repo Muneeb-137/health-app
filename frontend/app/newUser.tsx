@@ -2,6 +2,8 @@ import React, { useState } from "react";
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert } from "react-native";
 import { useRouter } from "expo-router";
 import { ThemedView } from "@/components/ThemedView";
+const API_BASE_URL = "http://34.130.194.116:5001";
+
 
 export default function NewUserScreen() {
   const [name, setName] = useState("");
@@ -17,7 +19,7 @@ export default function NewUserScreen() {
     }
 
     try {
-      const response = await fetch("http://10.0.0.130:5001/users", {
+      const response = await fetch(`${API_BASE_URL}/users`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name, email, password, role }),

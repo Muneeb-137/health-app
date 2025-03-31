@@ -1,6 +1,8 @@
 import { useAuth } from "@/app/context/AuthContext";
 import { useEffect, useState } from "react";
 import { View, Text, FlatList, StyleSheet } from "react-native";
+const API_BASE_URL = "http://34.130.194.116:5001";
+
 
 interface HealthCamp {
   campid: number;
@@ -16,7 +18,7 @@ export default function UserStatusScreen() {
     console.log("Auth Data → userID:", userID, "| role:", role, "| name:", name);
     const fetchCamps = async () => {
       try {
-        const response = await fetch(`http://10.0.0.130:5001/user/camps/${userID}`);
+        const response = await fetch(`${API_BASE_URL}/user/camps/${userID}`);
         const data = await response.json();
         setCamps(data);
       } catch (error) {

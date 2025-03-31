@@ -10,6 +10,8 @@ import {
 import { useRouter } from "expo-router";
 import { ThemedView } from "@/components/ThemedView";
 import { useAuth } from "@/app/context/AuthContext";
+const API_BASE_URL = "http://34.130.194.116:5001";
+
 
 export default function ChangePasswordScreen() {
   const [currentPassword, setCurrentPassword] = useState("");
@@ -35,7 +37,7 @@ export default function ChangePasswordScreen() {
 
     try {
         // Sends request to backend to change password
-      const response = await fetch("http://10.0.0.130:5001/change-password", {
+      const response = await fetch(`${API_BASE_URL}/change-password`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, currentPassword, newPassword }),

@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from "react";
 import { View, Text, FlatList, StyleSheet } from "react-native";
+const API_BASE_URL = "http://34.130.194.116:5001";
 
 export default function AllAppointmentsScreen() {
   const [appointments, setAppointments] = useState([]);
 
   useEffect(() => {
-    fetch("http://10.0.0.130:5001/appointments/all")
+    fetch(`${API_BASE_URL}/appointments/all`)
       .then((res) => res.json())
       .then(setAppointments)
       .catch((err) => console.error("Error fetching all appointments:", err));

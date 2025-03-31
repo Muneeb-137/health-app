@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert, Platform } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import DateTimePicker from "@react-native-community/datetimepicker";
+const API_BASE_URL = "http://34.130.194.116:5001";
 
 export default function NewAppointmentScreen() {
   const { patientID } = useLocalSearchParams();
@@ -15,7 +16,7 @@ export default function NewAppointmentScreen() {
   const [selectedPhysician, setSelectedPhysician] = useState("");
 
   useEffect(() => {
-    fetch("http://10.0.0.130:5001/users")
+    fetch(`${API_BASE_URL}/users`)
       .then(res => res.json())
       .then(users => {
         const filtered = users.filter((u: any) => u.role.toLowerCase().includes("health"));
@@ -30,7 +31,7 @@ export default function NewAppointmentScreen() {
     }
 
     try {
-      const res = await fetch("http://10.0.0.130:5001/appointments", {
+      const res = await fetch(`${API_BASE_URL}/appointments`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

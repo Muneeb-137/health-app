@@ -5,6 +5,8 @@ import { View, Text, TextInput, TouchableOpacity, Alert } from "react-native";
 import { useState } from "react";
 import { useRouter } from "expo-router";
 import { useAuth } from '@/app/context/AuthContext';
+const API_BASE_URL = "http://34.130.194.116:5001";
+
 
 export default function LoginScreen() {
     const [email, setEmail] = useState("");
@@ -14,7 +16,7 @@ export default function LoginScreen() {
 
     const handleLogin = async () => {
         try {
-            const response = await fetch("http://10.0.0.130:5001/login", { // CHANGE 192.168.2.18 to your own IP address, http://localhost:5001 does not work with Expo go
+            const response = await fetch(`${API_BASE_URL}/login`, { // CHANGE 192.168.2.18 to your own IP address, http://localhost:5001 does not work with Expo go
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",

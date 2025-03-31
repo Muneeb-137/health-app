@@ -11,6 +11,7 @@ import React from "react";
 import SearchBar from "@/components/SearchBar";
 import { useRouter } from "expo-router";
 import { useFocusEffect } from "@react-navigation/native"; // For auto refreshing
+const API_BASE_URL = "http://34.130.194.116:5001";
 
 export default function HomeScreen() {
   const [patients, setPatients] = useState<Patient[]>([]);
@@ -28,7 +29,7 @@ export default function HomeScreen() {
 
     const fetchPatients = async () => {
       try {
-        const response = await fetch("http://10.0.0.130:5001/patient");
+        const response = await fetch(`${API_BASE_URL}/patient`);
         if (!response.ok) {
           throw new Error(`HTTP error! Status: ${response.status}`);
         }

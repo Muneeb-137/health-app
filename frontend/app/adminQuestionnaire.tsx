@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, TextInput, FlatList, TouchableOpacity, Alert, StyleSheet } from 'react-native';
 import axios from 'axios';
+const API_BASE_URL = "http://34.130.194.116:5001";
 
 type Option = {
   optionID: string;
@@ -26,7 +27,7 @@ export default function AdminQuestionnaire() {
   // Fetch existing questions
   const fetchQuestions = async () => {
     try {
-      const res = await axios.get('http://10.0.0.130:5001/questionnaire/questions');
+      const res = await axios.get(`${API_BASE_URL}/questionnaire/questions`);
       setQuestions(res.data);
     } catch (error) {
       console.error('Error fetching questions:', error);
@@ -45,7 +46,7 @@ export default function AdminQuestionnaire() {
     try {
       if (editingQuestion) {
         // Update existing question
-        await axios.put(`http://10.0.0.130:5001/questionnaire/questions/${editingQuestion.questionid}`, {
+        await axios.put(`${API_BASE_URL}/questionnaire/questions/${editingQuestion.questionid}`, {
           questionText: newQuestionText,
           requiresFollowUp,
           options: optionsArray,
@@ -53,7 +54,7 @@ export default function AdminQuestionnaire() {
         Alert.alert('Updated', 'Question updated successfully.');
       } else {
         // Create new question
-        await axios.post('http://10.0.0.130:5001/questionnaire/questions', {
+        await axios.post(`${API_BASE_URL}/questionnaire/questions`, {
           category,
           questionText: newQuestionText,
           requiresFollowUp,
@@ -81,7 +82,7 @@ export default function AdminQuestionnaire() {
         style: 'destructive',
         onPress: async () => {
           try {
-            await axios.delete(`http://10.0.0.130:5001/questionnaire/questions/${id}`);
+            await axios.delete(`${API_BASE_URL}/questionnaire/questions/${id}`);
             Alert.alert('Deleted', 'Question removed successfully.');
             fetchQuestions(); // Refresh list
           } catch (error) {

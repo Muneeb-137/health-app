@@ -4,6 +4,7 @@ import { useLocalSearchParams } from "expo-router";
 import axios from "axios";
 import { Collapsible } from "@/components/Collapsible";
 import { useRouter } from "expo-router";
+const API_BASE_URL = "http://34.130.194.116:5001"; 
 
 
 // outlines the structure of each appointment object coming from the server.
@@ -37,7 +38,7 @@ const AppointmentsScreen = () => {
   const fetchAppointments = async () => {
     try {
       // Sends GET request to the server endpoint for appointments of the patient
-      const response = await axios.get<Appointment[]>(`http://10.0.0.130:5001/appointments/${patientID}`);
+      const response = await axios.get<Appointment[]>(`${API_BASE_URL}/appointments/${patientID}`);
       console.log("Fetched Appointments:", response.data);
 
       // Clean the response data to ensure all fields have a valid value
